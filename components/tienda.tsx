@@ -2,7 +2,7 @@
 
 import { motion, useScroll, useTransform } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { Revelar, Foto, EASE } from '@/components/revelar'
+import { Revelar, EASE } from '@/components/revelar'
 
 type Variante = { id: number; talla: string; stock: number }
 
@@ -343,8 +343,6 @@ export default function Tienda(d: DatosTienda) {
   const envio = '$' + (d.envioCent / 100).toFixed(0)
 
   const portada = d.fotos[2] ?? d.fotos[0] ?? '/drop5-4.webp'
-  const resto = d.fotos.filter(f => f !== portada)
-  const principal = resto[0] ?? portada
 
   return (
     <>
@@ -367,30 +365,6 @@ export default function Tienda(d: DatosTienda) {
         </Revelar>
       </section>
 
-      {/* ---------- editorial ---------- */}
-      <section className="px-5 md:px-10">
-        <Foto src={principal} className="aspect-[4/5] md:aspect-[16/9] w-full" />
-
-        <div className="mt-16 md:mt-28 grid md:grid-cols-12 gap-10 md:gap-8 items-start">
-          <div className="md:col-span-5 md:sticky md:top-32">
-            <Revelar>
-              {tieneNombre && <p className="tracked text-ash">Drop {d.numero}</p>}
-              <h3 className="display text-4xl md:text-5xl mt-5">{d.nombre}</h3>
-              <p className="mt-7 text-ash text-sm leading-relaxed max-w-sm">
-                Caligrafía inglesa serigrafiada a la espalda sobre algodón pesado.
-                Corte boxy, hombro caído, cuello acanalado. Pensada para durar más que la temporada.
-              </p>
-            </Revelar>
-          </div>
-
-          <div className="md:col-span-7 grid grid-cols-2 gap-4 md:gap-6">
-            {resto.slice(0, 4).map((f, i) => (
-              <Foto key={f} src={f} delay={i * 0.06} className="aspect-[4/5]" />
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ---------- comprar ---------- */}
       <section id="comprar" className="px-5 md:px-10 py-28 md:py-40 border-t border-line">
         <div className="grid md:grid-cols-12 gap-12 md:gap-14 items-start">
@@ -411,7 +385,8 @@ export default function Tienda(d: DatosTienda) {
 
               <p className="mt-8 text-ash text-sm leading-relaxed">
                 Caligrafia inglesa serigrafiada a la espalda sobre algodon pesado.
-                Corte boxy, hombro caido, cuello acanalado.
+                Corte boxy, hombro caido, cuello acanalado. Pensada para durar
+                mas que la temporada.
               </p>
 
               <div className="mt-10 flex items-baseline gap-5">
