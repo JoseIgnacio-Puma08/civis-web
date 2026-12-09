@@ -135,9 +135,11 @@ function Unidades({ vendidas, total }: { vendidas: number; total: number }) {
   useEffect(() => {
     const el = ref.current
     if (!el || visto) return
-    const ob = new IntersectionObserver(e => { if (e[0].isIntersecting) setVisto(true) }, { threshold: 0.5 })
+    const ob = new IntersectionObserver(e => { if (e[0].isIntersecting) setVisto(true) }, { threshold: 0.25 })
     ob.observe(el)
-    return () => ob.disconnect()
+    // Red de seguridad: si el observador no dispara, mostramos el numero igual.
+    const red = setTimeout(() => setVisto(true), 4000)
+    return () => { ob.disconnect(); clearTimeout(red) }
   }, [visto])
 
   useEffect(() => {
@@ -337,6 +339,8 @@ export default function Tienda(d: DatosTienda) {
   const precio = '$' + (d.precioCent / 100).toFixed(0)
 
   const etiqueta = agotado ? 'Agotado' : d.estado === 'activo' ? 'A la venta' : 'Proximamente'
+  // Si el drop no tiene nombre propio, el titulo ya dice "Drop V": no lo repetimos arriba.
+  const tieneNombre = (d.nombre ?? '').trim().toLowerCase() !== ('drop ' + d.numero).toLowerCase()
   const envio = '$' + (d.envioCent / 100).toFixed(0)
 
   const portada = d.fotos[2] ?? d.fotos[0] ?? '/drop5-4.webp'
@@ -371,7 +375,7 @@ export default function Tienda(d: DatosTienda) {
         <div className="mt-16 md:mt-28 grid md:grid-cols-12 gap-10 md:gap-8 items-start">
           <div className="md:col-span-5 md:sticky md:top-32">
             <Revelar>
-              <p className="tracked text-ash">Drop {d.numero}</p>
+              {tieneNombre && <p className="tracked text-ash">Drop {d.numero}</p>}
               <h3 className="display text-4xl md:text-5xl mt-5">{d.nombre}</h3>
               <p className="mt-7 text-ash text-sm leading-relaxed max-w-sm">
                 Caligrafía inglesa serigrafiada a la espalda sobre algodón pesado.
@@ -402,7 +406,7 @@ export default function Tienda(d: DatosTienda) {
           {/* derecha: ficha y pedido */}
           <div className="md:col-span-5 md:sticky md:top-28">
             <Revelar>
-              <p className="tracked text-ash">Drop {d.numero}</p>
+              {tieneNombre && <p className="tracked text-ash">Drop {d.numero}</p>}
               <h2 className="display text-4xl md:text-5xl mt-4">{d.nombre}</h2>
               <p className="mt-4 text-xl">{precio}</p>
 
