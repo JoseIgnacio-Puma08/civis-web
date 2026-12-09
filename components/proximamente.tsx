@@ -69,8 +69,8 @@ export default function Proximamente({
   return (
     <main className="relative min-h-screen overflow-hidden">
       {teaser && (
-        <motion.div initial={{ opacity: 0, scale: 1.15 }} animate={{ opacity: 0.6, scale: 1 }} transition={{ duration: 2.4, ease: EASE }} className="fixed inset-0 pointer-events-none">
-          <img src={teaser} alt="" className="w-full h-full object-contain blur-[24px] scale-75 brightness-[1.9]" />
+        <motion.div initial={{ opacity: 0, scale: 1.15 }} animate={{ opacity: 0.35, scale: 1 }} transition={{ duration: 2.4, ease: EASE }} className="fixed inset-0 pointer-events-none">
+          <img src={teaser} alt="" className="w-full h-full object-contain blur-[24px] scale-75 opacity-70" />
         </motion.div>
       )}
 
@@ -87,7 +87,7 @@ export default function Proximamente({
 
       <section className="relative z-10 min-h-screen flex flex-col items-center justify-center px-6 py-20">
         <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.6, ease: EASE }} className="w-20 md:w-24">
-          <img src="/civis-dog.svg" alt="" className="w-full h-auto" />
+          <img src="/civis-dog-negro.svg" alt="" className="w-full h-auto" />
         </motion.div>
 
         <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, delay: 0.6, ease: EASE }} className="tracked text-ash mt-14">Proximamente</motion.p>
