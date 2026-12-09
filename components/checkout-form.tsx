@@ -56,7 +56,7 @@ export default function CheckoutForm({
     }
   }
 
-  const campo = 'w-full bg-transparent border-b border-line focus:border-bone outline-none py-3 text-sm transition-colors placeholder:text-ash'
+  const campo = 'w-full bg-transparent border-b border-line focus:border-bone outline-none py-3 text-sm transition-colors duration-500 placeholder:text-ash'
 
   if (hecho) {
     const num = hecho.numero ?? hecho.pedidoId
@@ -88,38 +88,49 @@ export default function CheckoutForm({
     const waUrl = 'https://wa.me/' + cfg.whatsapp + '?text=' + encodeURIComponent(mensaje)
 
     return (
-      <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: EASE }} className="px-6 py-20 max-w-md mx-auto">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: EASE }} className="px-6 py-20 md:py-28 max-w-lg mx-auto">
         <p className="tracked text-ash">Pedido #{num}</p>
-        <h1 className="mt-6 text-3xl tracking-tight">Tu talla {talla} esta reservada</h1>
-        <p className="mt-4 text-ash text-sm leading-relaxed">Tienes 24 horas para transferir y enviarme el comprobante. Despues la unidad vuelve a estar disponible.</p>
+        <h1 className="display text-4xl md:text-5xl mt-5">
+          Tu talla {talla} <em className="italic">esta apartada.</em>
+        </h1>
+        <p className="mt-6 text-ash text-sm leading-relaxed">
+          Tienes 24 horas para transferir y enviarme el comprobante. Despues la unidad vuelve a estar disponible.
+        </p>
 
-        <div className="mt-12 border-t border-line pt-8 space-y-2 text-sm">
-          <div className="flex justify-between"><span className="text-ash">Camiseta</span><span>${(subtotal / 100).toFixed(2)}</span></div>
-          <div className="flex justify-between"><span className="text-ash">Envio</span><span>{envioHecho === 0 ? 'Gratis' : '$' + (envioHecho / 100).toFixed(2)}</span></div>
-          <div className="flex justify-between pt-4 text-2xl"><span>Total</span><span>${((hecho.totalCent ?? total) / 100).toFixed(2)}</span></div>
+        <div className="mt-14 border-t border-line pt-8 space-y-3 text-sm">
+          <div className="flex justify-between"><span className="text-ash">Camiseta</span><span className="tabular-nums">${(subtotal / 100).toFixed(2)}</span></div>
+          <div className="flex justify-between"><span className="text-ash">Envio</span><span className="tabular-nums">{envioHecho === 0 ? 'Gratis' : '$' + (envioHecho / 100).toFixed(2)}</span></div>
+          <div className="flex justify-between items-baseline pt-5 border-t border-line">
+            <span className="tracked text-ash">Total</span>
+            <span className="display text-3xl tabular-nums">${((hecho.totalCent ?? total) / 100).toFixed(2)}</span>
+          </div>
         </div>
 
-        <div className="mt-10 border-t border-line pt-8 space-y-3">
+        <div className="mt-12 bg-humo p-7">
           <p className="tracked text-ash">Transferencia</p>
-          <div className="text-sm space-y-1">
-            <p>{cfg.banco}</p>
-            <p>{cfg.cuenta_tipo} · {cfg.cuenta_numero}</p>
+          <div className="mt-4 text-sm space-y-1">
+            <p>{cfg.banco} · {cfg.cuenta_tipo}</p>
+            <p className="tabular-nums">{cfg.cuenta_numero}</p>
             <p className="text-ash">{cfg.cuenta_titular}</p>
           </div>
         </div>
 
-        <a href={waUrl} target="_blank" rel="noopener noreferrer" className="block text-center mt-12 py-5 bg-bone text-noir tracked">Enviar comprobante</a>
-        <p className="mt-6 text-ash text-xs leading-relaxed">El boton abre WhatsApp con todos tus datos ya escritos. Envia ese mensaje y mandame la foto del comprobante ahi mismo.</p>
+        <a href={waUrl} target="_blank" rel="noopener noreferrer" className="block text-center mt-10 py-5 bg-bone text-noir tracked hover:bg-ash transition-colors duration-500">
+          Enviar comprobante
+        </a>
+        <p className="mt-6 text-ash text-xs leading-relaxed">
+          El boton abre WhatsApp con todos tus datos ya escritos. Envia ese mensaje y mandame la foto del comprobante ahi mismo.
+        </p>
       </motion.div>
     )
   }
 
   return (
-    <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: EASE }} className="px-6 py-20 max-w-md mx-auto">
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: EASE }} className="px-6 py-20 md:py-28 max-w-lg mx-auto">
       <p className="tracked text-ash">{dropTitulo} · Talla {talla}</p>
-      <h1 className="mt-6 text-3xl tracking-tight">Tus datos</h1>
+      <h1 className="display text-4xl md:text-5xl mt-5">Tus datos</h1>
 
-      <div className="mt-12 space-y-8">
+      <div className="mt-14 space-y-9">
         <input value={f.nombre} onChange={e => setF({ ...f, nombre: e.target.value })} placeholder="Nombre y apellido" className={campo} />
         <div>
           <input value={f.contacto} onChange={e => setF({ ...f, contacto: e.target.value })} inputMode="tel" type="tel" placeholder="Numero de telefono" className={campo} />
@@ -129,16 +140,27 @@ export default function CheckoutForm({
         <input value={f.direccion} onChange={e => setF({ ...f, direccion: e.target.value })} placeholder="Direccion (si es envio)" className={campo} />
       </div>
 
-      <div className="mt-14 border-t border-line pt-8 space-y-2 text-sm">
-        <div className="flex justify-between"><span className="text-ash">Camiseta</span><span>${(precioCent / 100).toFixed(2)}</span></div>
-        <div className="flex justify-between"><span className="text-ash">Envio</span><span>{f.ciudad.trim().length === 0 ? '—' : envio === 0 ? 'Gratis' : '$' + (envio / 100).toFixed(2)}</span></div>
-        <div className="flex justify-between pt-4 text-lg"><span>Total</span><span>${(total / 100).toFixed(2)}</span></div>
+      <div className="mt-16 border-t border-line pt-8 space-y-3 text-sm">
+        <div className="flex justify-between"><span className="text-ash">Camiseta</span><span className="tabular-nums">${(precioCent / 100).toFixed(2)}</span></div>
+        <div className="flex justify-between"><span className="text-ash">Envio</span><span className="tabular-nums">{f.ciudad.trim().length === 0 ? '—' : envio === 0 ? 'Gratis' : '$' + (envio / 100).toFixed(2)}</span></div>
+        <div className="flex justify-between items-baseline pt-5 border-t border-line">
+          <span className="tracked text-ash">Total</span>
+          <span className="display text-3xl tabular-nums">${(total / 100).toFixed(2)}</span>
+        </div>
       </div>
 
       {error && <p className="text-ash text-xs mt-6">{error}</p>}
 
-      <button onClick={enviar} disabled={!listo || cargando} className={'w-full mt-12 py-5 tracked transition-colors duration-300 ' + (listo ? 'bg-bone text-noir' : 'border border-line text-line')}>{cargando ? 'Reservando' : 'Reservar mi talla'}</button>
-      <p className="mt-6 text-ash text-xs leading-relaxed">Al reservar apartamos tu unidad. El pago es por transferencia y coordinamos por WhatsApp al numero que dejaste.</p>
+      <button
+        onClick={enviar}
+        disabled={!listo || cargando}
+        className={'w-full mt-12 py-5 tracked transition-colors duration-500 ' + (listo ? 'bg-bone text-noir hover:bg-ash' : 'border border-line text-line')}
+      >
+        {cargando ? 'Reservando' : 'Reservar mi talla'}
+      </button>
+      <p className="mt-6 text-ash text-xs leading-relaxed">
+        Al reservar apartamos tu unidad. El pago es por transferencia y coordinamos por WhatsApp al numero que dejaste.
+      </p>
     </motion.div>
   )
 }
