@@ -21,6 +21,8 @@ export type DatosTienda = {
   aviso: string | null
 }
 
+const PIES = ['Espalda', 'Frente', 'En calle', 'En calle']
+
 const WA = 'https://wa.me/593939411416'
 const IG = 'https://instagram.com/civis_brand_'
 const TT = 'https://tiktok.com/@civisbrand_'
@@ -199,6 +201,65 @@ function CuentaAtras({ objetivoMs }: { objetivoMs: number }) {
   )
 }
 
+
+/* ============================ carrusel ============================ */
+
+function Carrusel({ fotos, pies }: { fotos: string[]; pies: string[] }) {
+  const [i, setI] = useState(0)
+  const mover = (d: number) => setI(x => (x + d + fotos.length) % fotos.length)
+
+  return (
+    <div>
+      <div className="relative bg-humo overflow-hidden aspect-[4/5]">
+        {fotos.map((f, k) => (
+          <motion.img
+            key={f}
+            src={f}
+            alt=""
+            initial={false}
+            animate={{ opacity: k === i ? 1 : 0 }}
+            transition={{ duration: 0.8, ease: EASE }}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        ))}
+
+        {fotos.length > 1 && (
+          <>
+            <button
+              onClick={() => mover(-1)}
+              aria-label="Foto anterior"
+              className="absolute left-0 inset-y-0 w-20 flex items-center justify-start pl-5 text-3xl text-bone/35 hover:text-bone transition-colors duration-500"
+            >
+              ‹
+            </button>
+            <button
+              onClick={() => mover(1)}
+              aria-label="Foto siguiente"
+              className="absolute right-0 inset-y-0 w-20 flex items-center justify-end pr-5 text-3xl text-bone/35 hover:text-bone transition-colors duration-500"
+            >
+              ›
+            </button>
+          </>
+        )}
+      </div>
+
+      <div className="mt-5 flex items-center justify-between">
+        <p className="tracked text-ash">{pies[i] ?? ''}</p>
+        <div className="flex gap-2">
+          {fotos.map((f, k) => (
+            <button
+              key={f}
+              onClick={() => setI(k)}
+              aria-label={'Foto ' + (k + 1)}
+              className={'h-px w-8 transition-colors duration-500 ' + (k === i ? 'bg-bone' : 'bg-line')}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /* ============================ acordeon ============================ */
 
 function Pliegue({ titulo, children }: { titulo: string; children: React.ReactNode }) {
@@ -328,21 +389,35 @@ export default function Tienda(d: DatosTienda) {
       </section>
 
       {/* ---------- comprar ---------- */}
-      <section id="comprar" className="px-5 md:px-10 py-28 md:py-40">
-        <div className="grid md:grid-cols-12 gap-12 md:gap-10 items-start">
+      <section id="comprar" className="px-5 md:px-10 py-28 md:py-40 border-t border-line">
+        <div className="grid md:grid-cols-12 gap-12 md:gap-14 items-start">
+
+          {/* izquierda: carrusel frente / espalda */}
           <div className="md:col-span-7">
-            <Foto src={principal} className="aspect-[4/5]" />
+            <Revelar amount={0.1}>
+              <Carrusel fotos={d.fotos} pies={PIES} />
+            </Revelar>
           </div>
 
-          <div className="md:col-span-5 md:sticky md:top-32">
+          {/* derecha: ficha y pedido */}
+          <div className="md:col-span-5 md:sticky md:top-28">
             <Revelar>
-              <h2 className="display text-4xl md:text-5xl">{d.nombre}</h2>
+              <p className="tracked text-ash">Drop {d.numero}</p>
+              <h2 className="display text-4xl md:text-5xl mt-4">{d.nombre}</h2>
               <p className="mt-4 text-xl">{precio}</p>
 
-              <p className="mt-10 display text-4xl">
-                <Unidades vendidas={vendidas} total={d.unidades} />
+              <p className="mt-8 text-ash text-sm leading-relaxed">
+                Caligrafia inglesa serigrafiada a la espalda sobre algodon pesado.
+                Corte boxy, hombro caido, cuello acanalado.
               </p>
-              <p className="tracked text-ash mt-2">{agotado ? 'Agotado' : 'Vendidas'}</p>
+
+              <div className="mt-10 flex items-baseline gap-5">
+                <p className="display text-4xl"><Unidades vendidas={vendidas} total={d.unidades} /></p>
+                <p className="tracked text-ash">{agotado ? 'Agotado' : 'Vendidas'}</p>
+              </div>
+              {!agotado && (
+                <p className="mt-2 text-ash text-sm">Quedan {disponibles} de {d.unidades}.</p>
+              )}
             </Revelar>
 
             {d.aviso && (
@@ -350,10 +425,11 @@ export default function Tienda(d: DatosTienda) {
             )}
 
             {enVenta && (
-              <Revelar delay={0.1}>
+              <Revelar delay={0.08}>
                 <div className="mt-12">
-                  <p className="tracked text-ash">Talla</p>
-                  <div className="mt-4 flex gap-3">
+                  <p className="tracked text-ash">Elige tu talla</p>
+
+                  <div className="mt-4 grid grid-cols-3 gap-3">
                     {d.variantes.map(v => {
                       const sin = v.stock === 0
                       const sel = talla?.id === v.id
@@ -363,20 +439,25 @@ export default function Tienda(d: DatosTienda) {
                           disabled={sin}
                           onClick={() => setTalla(v)}
                           className={
-                            'w-14 h-14 border text-sm transition-all duration-500 ' +
+                            'py-4 border flex flex-col items-center gap-1 transition-all duration-500 ' +
                             (sel ? 'border-bone bg-bone text-noir'
-                              : sin ? 'border-line text-line line-through'
+                              : sin ? 'border-line text-line'
                               : 'border-line hover:border-bone')
                           }
                         >
-                          {v.talla}
+                          <span className={'text-base ' + (sin ? 'line-through' : '')}>{v.talla}</span>
+                          <span className="text-[10px] uppercase tracking-[0.14em] opacity-70">
+                            {sin ? 'Agotada' : 'Quedan ' + v.stock}
+                          </span>
                         </button>
                       )
                     })}
                   </div>
 
                   <p className="mt-4 text-ash text-xs h-4">
-                    {talla ? (talla.stock <= 3 ? 'Quedan ' + talla.stock + ' en ' + talla.talla + '.' : 'Talla ' + talla.talla + ' disponible.') : 'El corte es boxy. Entre dos tallas, la menor.'}
+                    {talla
+                      ? 'Talla ' + talla.talla + ' · ' + talla.stock + ' disponibles.'
+                      : 'El corte es boxy. Entre dos tallas, la menor.'}
                   </p>
 
                   <a
@@ -386,14 +467,19 @@ export default function Tienda(d: DatosTienda) {
                       (talla ? 'bg-bone text-noir hover:bg-ash' : 'border border-line text-line pointer-events-none')
                     }
                   >
-                    {talla ? 'Reservar mi talla — ' + precio : 'Elige una talla'}
+                    {talla ? 'Realizar pedido — ' + precio : 'Elige una talla'}
                   </a>
+
+                  <p className="mt-5 text-ash text-xs leading-relaxed">
+                    En el siguiente paso dejas tu nombre, telefono y ciudad. Te abrimos WhatsApp
+                    con el pedido escrito y los datos de la cuenta para la transferencia.
+                  </p>
                 </div>
               </Revelar>
             )}
 
             {agotado && (
-              <p className="mt-12 display text-2xl italic">Se acabó. Entra a la lista para el próximo.</p>
+              <p className="mt-12 display text-2xl italic">Se acabo. Entra a la lista para el proximo.</p>
             )}
 
             {d.estado !== 'activo' && d.objetivoMs && (
@@ -406,19 +492,19 @@ export default function Tienda(d: DatosTienda) {
               <Pliegue titulo="La prenda">
                 {d.specs.length > 0
                   ? d.specs.map((s, i) => <p key={i}>{s}</p>)
-                  : <p>Algodón pesado, serigrafía, corte boxy.</p>}
+                  : <p>Algodon pesado, serigrafia, corte boxy.</p>}
               </Pliegue>
               <Pliegue titulo="Tallas">
-                <p>Corte boxy de hombro caído. Si dudas entre dos tallas, la menor te queda bien.</p>
+                <p>Corte boxy de hombro caido. Si dudas entre dos tallas, la menor te queda bien.</p>
                 <p>Este drop va de S a L.</p>
               </Pliegue>
-              <Pliegue titulo="Envíos">
+              <Pliegue titulo="Envios">
                 <p>Gratis en {d.ciudadesGratis}.</p>
-                <p>{envio} al resto del país, por Servientrega.</p>
+                <p>{envio} al resto del pais, por Servientrega.</p>
               </Pliegue>
               <Pliegue titulo="Pago">
                 <p>Transferencia a la cuenta de Civis Brand en Banco Pichincha.</p>
-                <p>Al reservar te damos los datos y coordinamos el comprobante por WhatsApp.</p>
+                <p>Al hacer el pedido te damos los datos y coordinamos el comprobante por WhatsApp.</p>
               </Pliegue>
             </div>
           </div>
