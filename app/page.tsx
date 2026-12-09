@@ -56,7 +56,6 @@ export default async function Home() {
     ciudadesGratis: (cfg.ciudades_sin_envio ?? 'Quito,Riobamba').split(',').map(c => c.trim()).filter(Boolean).join(' y '),
     envioCent: ENVIO_CENT,
     objetivoMs: LANZAMIENTO_MS,
-    aviso: (cfg.sold_out_aviso ?? '').trim() || null,
   }
 
   return <Tienda {...datos} />

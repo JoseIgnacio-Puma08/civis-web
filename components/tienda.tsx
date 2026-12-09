@@ -18,7 +18,6 @@ export type DatosTienda = {
   ciudadesGratis: string
   envioCent: number
   objetivoMs: number | null
-  aviso: string | null
 }
 
 const PIES = ['Espalda', 'Frente', 'En calle', 'En calle']
@@ -423,10 +422,6 @@ export default function Tienda(d: DatosTienda) {
                 <p className="mt-2 text-ash text-sm">Quedan {disponibles} de {d.unidades}.</p>
               )}
             </Revelar>
-
-            {d.aviso && (
-              <p className="mt-8 text-sm border-l border-bone pl-4 leading-relaxed">{d.aviso}</p>
-            )}
 
             {enVenta && (
               <Revelar delay={0.08}>
